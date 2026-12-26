@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>گپ‌کنی | پرسش، گپ و داوری</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  * { font-family: 'Vazirmatn', Tahoma, sans-serif; box-sizing: border-box; }
+  body { background: #f5f7f2; color: #23302b; min-height: 100vh; margin: 0; }
+  .paper { background: #fffdf8; border: 2px solid #23302b; box-shadow: 4px 4px 0 #23302b; border-radius: 18px; }
+  .paper-soft { background: #fffdf8; border: 2px solid #23302b; border-radius: 14px; }
+  .header-bg { background: #e4f0d8; border-bottom: 3px solid #23302b; }
+  .btn-main { background: #23302b; color: #fffdf8; border: 2px solid #23302b; box-shadow: 3px 3px 0 #a9d18e; transition: all .15s ease; border-radius: 12px; font-weight: 800; cursor: pointer; }
+  .btn-main:hover { transform: translate(-2px,-2px); box-shadow: 5px 5px 0 #a9d18e; }
+  .btn-main:active { transform: translate(2px,2px); box-shadow: none; }
+  .nav-btn { background: #fffdf8; border: 2px solid #23302b; color: #23302b; font-weight: 700; font-size: 13px; padding: 7px 14px; border-radius: 999px; transition: all .15s; white-space: nowrap; cursor: pointer; }
+  .nav-btn:hover { background: #e4f0d8; }
+  .nav-btn.active { background: #f4a58a; color: #2b120a; box-shadow: 2px 2px 0 #23302b; }
+  .tag { background: #e4f0d8; border: 1.5px solid #23302b; color: #23302b; font-weight: 700; border-radius: 999px; }
+  .input-box { background: #fffdf8; border: 2px solid #23302b; color: #23302b; border-radius: 12px; }
+  .input-box:focus { outline: none; border-color: #f4a58a; box-shadow: 0 0 0 3px rgba(244,165,138,.35); }
+  .vote-box { background: #fffdf8; border: 2px solid #23302b; box-shadow: 3px 3px 0 #23302b; border-radius: 14px; cursor: pointer; transition: all .15s; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .vote-box:hover { transform: translate(-2px,-2px); box-shadow: 5px 5px 0 #23302b; }
+  .vote-box.active { background: #e4f0d8; box-shadow: inset 0 0 0 3px #f4a58a, 3px 3px 0 #23302b; }
+  .vote-box.locked { opacity: .55; cursor: not-allowed; }
+  .bar-track { background: #e6e2d8; border: 1.5px solid #23302b; border-radius: 999px; overflow: hidden; height: 10px; }
+  .bar-fill { height: 100%; transition: width .6s ease; }
+  .post-text { white-space: pre-wrap; word-break: break-word; }
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .cat-card { cursor: pointer; transition: all .15s; }
+  .cat-card:hover { transform: translateY(-2px); background: #e4f0d8; }
+  .avatar-circle { width: 44px; height: 44px; border-radius: 12px; border: 2px solid #23302b; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; flex-shrink: 0; }
+  .avatar-lg { width: 80px; height: 80px; border-radius: 20px; border: 3px solid #23302b; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 32px; }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: #a9d18e; border-radius: 999px; }
+</style>
+</head>
+<body>
+
+<header class="header-bg sticky top-0 z-40">
+  <div class="max-w-5xl mx-auto px-3 py-3">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('home')">
+        <div class="w-10 h-10 rounded-xl bg-[#f4a58a] border-2 border-[#23302b] flex items-center justify-center text-[#23302b] font-black text-xl shadow-[2px_2px_0_#23302b]">گ</div>
+        <div>
+          <div class="font-black text-lg leading-tight text-[#23302b]">گپ‌کنی</div>
+          <div class="text-[11px] font-bold text-[#4f6b43]">بپرس، بگو، داوری کن</div>
+        </div>
+      </div>
+      <div id="userArea" class="flex items-center gap-2"></div>
+    </div>
+    <nav class="flex items-center gap-2 overflow-x-auto pb-1">
+      <button id="nav-home" class="nav-btn active" onclick="navigateTo('home')">خانه</button>
+      <button id="nav-posts" class="nav-btn" onclick="navigateTo('posts')">گفتگوها</button>
+      <button id="nav-cats" class="nav-btn" onclick="navigateTo('cats')">موضوع‌ها</button>
+      <button id="nav-profile" class="nav-btn" onclick="navigateTo('profile')">پروفایل من</button>
+      <button id="nav-about" class="nav-btn" onclick="navigateTo('about')">درباره‌ی ما</button>
+      <button id="nav-rules" class="nav-btn" onclick="navigateTo('rules')">قوانین</button>
+      <button onclick="navigateTo('new')" class="btn-main text-xs px-4 py-1.5 mr-auto">+ ثبت گپ</button>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-3 py-5">
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#23302b] text-white px-5 py-3 rounded-xl text-sm font-bold shadow-xl z-50 hidden"></div>
+
+  <!-- جستجوی زنده -->
+  <div class="paper-soft p-3 mb-4 flex items-center gap-2">
+    <span class="text-lg">🔍</span>
+    <input id="globalSearch" type="text" placeholder="جستجو در بین تمام پیام‌ها، سوال‌ها و پاسخ‌ها..." oninput="doGlobalSearch()" class="flex-1 bg-transparent border-none outline-none text-sm text-[#23302b]" />
+    <button onclick="clearSearch()" class="text-xs text-gray-500 underline">پاک کردن</button>
+  </div>
+  <div id="searchResultsBox" class="hidden mb-5 space-y-3"></div>
+
+  <!-- ================= صفحه خانه ================= -->
+  <section id="page-home" class="page active">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+      <div class="paper-soft p-3 text-center"><div id="statOpen" class="text-2xl font-black text-[#23302b]">۰</div><div class="text-[11px] text-gray-600 font-bold mt-0.5">گفتگوی باز</div></div>
+      <div class="paper-soft p-3 text-center"><div id="statVotes" class="text-2xl font-black text-[#c05a3c]">۰</div><div class="text-[11px] text-gray-600 font-bold mt-0.5">رأی ثبت‌شده</div></div>
+      <div class="paper-soft p-3 text-center"><div id="statHot" class="text-2xl font-black text-[#6b3fa0]">۰</div><div class="text-[11px] text-gray-600 font-bold mt-0.5">بحث داغ</div></div>
+      <div class="paper-soft p-3 text-center"><div id="statReplies" class="text-2xl font-black text-[#3c7a3c]">۰</div><div class="text-[11px] text-gray-600 font-bold mt-0.5">پاسخ کاربران</div></div>
+    </div>
+
+    <div class="paper p-6 mb-6 relative overflow-hidden">
+      <div class="absolute -left-6 -bottom-6 w-28 h-28 rounded-full bg-[#e4f0d8] border-2 border-[#23302b]"></div>
+      <div class="absolute -left-2 -top-4 w-16 h-16 rounded-full bg-[#f4a58a] border-2 border-[#23302b]"></div>
+      <div class="relative z-10">
+        <span class="tag text-xs px-3 py-1 inline-block mb-3">هر سوالی، هر ماجرایی، هر داوری</span>
+        <h1 class="text-2xl sm:text-3xl font-black text-[#23302b] mb-2 leading-snug">هر گپی یه داوری می‌خواد.</h1>
+        <p class="text-sm text-gray-700 leading-relaxed mb-4">
+          سوال داری؟ ماجرایی داری؟ ناشناس بپرس یا تعریف کن. بقیه می‌خونن، جواب می‌دن، رأی می‌دن و می‌گن کی واقعاً مقصره.
+          بدون اسم واقعی، بدون قضاوت‌های سنگین.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="navigateTo('new')" class="btn-main px-5 py-2.5 text-sm">ثبت سوال یا ماجرا</button>
+          <button onclick="navigateTo('posts')" class="nav-btn px-5 py-2.5 text-sm">دیدن گفتگوهای داغ</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="paper p-5 mb-6 bg-[#fdf3ec]">
+      <div class="flex items-center gap-2 mb-2">
+        <span class="tag text-xs px-2.5 py-0.5 bg-[#f4a58a]">سؤال امروز</span>
+        <span class="text-xs text-gray-500 font-medium">نظرت چیه؟</span>
+      </div>
+      <h3 class="font-black text-lg text-[#23302b] mb-3">آیا گفتن حقیقت همیشه بهترین کاره، حتی وقتی دل کسی رو می‌شکنه؟</h3>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="showToast('نظرت ثبت شد: بله، حقیقت مهم‌تره ✅')" class="vote-box text-xs font-bold text-[#1f3b17]">بله، حتی اگه سخت باشه</button>
+        <button onclick="showToast('نظرت ثبت شد: نه، باید با ملاحظه گفت ✅')" class="vote-box text-xs font-bold text-[#3d1a10]">نه، باید با ملاحظه گفت</button>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-black text-lg text-[#23302b]">گفتگوهای داغ</h2>
+      <button onclick="navigateTo('posts')" class="text-xs font-bold text-[#6b3fa0] underline">دیدن همه ‹</button>
+    </div>
+    <div id="homePostsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+  </section>
+
+  <!-- ================= صفحه گفتگوها ================= -->
+  <section id="page-posts" class="page">
+    <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+      <h2 class="font-black text-xl text-[#23302b]">همه‌ی گفتگوها و سوال‌ها</h2>
+    </div>
+    <div class="paper-soft p-4 mb-4 space-y-3">
+      <div class="text-xs font-black text-[#23302b]">فیلترها:</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
+        <select id="filterCategory" onchange="renderAllPosts()" class="input-box px-3 py-2 text-xs">
+          <option value="همه">همه‌ی موضوع‌ها</option>
+        </select>
+        <select id="filterJob" onchange="renderAllPosts()" class="input-box px-3 py-2 text-xs">
+          <option value="همه">همه‌ی شغل‌ها</option>
+        </select>
+        <select id="filterAge" onchange="renderAllPosts()" class="input-box px-3 py-2 text-xs">
+          <option value="همه">همه‌ی رده‌های سنی</option>
+        </select>
+        <select id="filterGender" onchange="renderAllPosts()" class="input-box px-3 py-2 text-xs">
+          <option value="همه">همه‌ی جنسیت‌ها</option>
+        </select>
+      </div>
+    </div>
+    <div id="postsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+  </section>
+
+  <!-- ================= صفحه موضوع‌ها ================= -->
+  <section id="page-cats" class="page">
+    <h2 class="font-black text-xl text-[#23302b] mb-1">موضوع‌ها</h2>
+    <p class="text-xs text-gray-600 mb-4">هر مدل سوال، دردسر یا درام اینجا داریم؛ روی هر موضوع بزن تا گفتگوهاش رو ببینی.</p>
+    <div id="catsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-5"></div>
+  </section>
+
+  <!-- ================= صفحه ثبت گفتگو ================= -->
+  <section id="page-new" class="page">
+    <div class="paper p-6">
+      <h2 class="font-black text-xl text-[#23302b] mb-1">ثبت گفتگو جدید</h2>
+      <p class="text-xs text-gray-600 mb-4">می‌تونی سوال بپرسی، ماجرا تعریف کنی یا نظر بخوای. نیازی به نام واقعی نیست.</p>
+
+      <div class="mb-3">
+        <label class="block text-xs font-bold mb-1">عنوان کوتاه</label>
+        <input id="postTitle" type="text" placeholder="مثلاً: برای شروع کار برنامه‌نویسی از کجا شروع کنم؟" class="input-box w-full px-4 py-2.5 text-sm" />
+      </div>
+
+      <div class="mb-3">
+        <label class="block text-xs font-bold mb-1">متن کامل</label>
+        <textarea id="postContent" rows="5" placeholder="سوالت یا ماجرات رو کامل بنویس..." class="input-box w-full px-4 py-3 text-sm resize-none"></textarea>
+      </div>
+
+      <div class="mb-4">
+        <label class="block text-xs font-bold mb-1">توضیح اضافه (اختیاری)</label>
+        <textarea id="postExtra" rows="2" placeholder="نکته‌ای که فکر می‌کنی مهمه..." class="input-box w-full px-4 py-2.5 text-sm resize-none"></textarea>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <div>
+          <label class="block text-xs font-bold mb-1">موضوع</label>
+          <select id="postCategory" class="input-box w-full px-3 py-2 text-xs"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">نوع گفتگو</label>
+          <select id="postType" class="input-box w-full px-3 py-2 text-xs">
+            <option value="سوال">سوال دارم</option>
+            <option value="ماجرا و داوری">ماجرا دارم و داوری می‌خوام</option>
+            <option value="نظرخواهی">نظرخواهی</option>
+            <option value="تجربه">اشتراک تجربه</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" id="isAnonymous" class="w-4 h-4 accent-[#a9d18e]" checked />
+          <span class="text-xs font-bold">ناشناس ثبت کن</span>
+        </label>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="createPost()" class="btn-main px-6 py-2.5 text-sm">ثبت در تالار</button>
+        <button onclick="navigateTo('home')" class="nav-btn px-5 py-2.5 text-sm">انصراف</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= صفحه پروفایل من ================= -->
+  <section id="page-profile" class="page">
+    <div id="profileContent"></div>
+  </section>
+
+  <!-- ================= صفحه درباره ما ================= -->
+  <section id="page-about" class="page">
+    <div class="paper p-6 mb-4">
+      <span class="tag text-xs px-3 py-1 inline-block mb-2">درباره‌ی ما</span>
+      <h2 class="font-black text-2xl text-[#23302b] mb-2">گپ‌کنی چیه؟</h2>
+      <p class="text-sm text-gray-700 leading-relaxed mb-3">
+        یه گوشه‌ی کوچیک و کمی شلوغ از اینترنت که آدم‌ها سوال‌ها، ماجراها و دعواهای روزمره‌شون رو ناشناس تعریف می‌کنن
+        و بقیه جواب می‌دن یا رأی می‌دن کی مقصره. اینجا نه کسی تو را می‌شناسد و نه اسم واقعی‌ات را می‌پرسیم.
+      </p>
+      <div class="paper-soft p-4 mb-3 bg-[#f5f7f2]">
+        <h3 class="font-black text-sm mb-1">چطور کار می‌کنه؟</h3>
+        <p class="text-xs text-gray-700 leading-relaxed">
+          یکی سوالش یا ماجراش رو می‌نویسه. بعد از بررسی، گفتگو منتشر می‌شه. بقیه می‌خونن، جواب می‌دن، رأی می‌دن و تو کامنت‌ها بحث می‌کنن.
+          این تالار واقعی نیست و رأی‌هاش اعتبار قانونی نداره؛ فقط یه فضای صمیمی برای پرسیدن و شنیدن نظراته.
+        </p>
+      </div>
+      <div class="paper-soft p-4 bg-[#f5f7f2]">
+        <h3 class="font-black text-sm mb-2">رأی‌گیری چطوره؟</h3>
+        <ul class="space-y-2 text-xs text-gray-700">
+          <li>🐸 <b>NTA (حق با توئه):</b> نویسنده کار اشتباهی نکرده و حق با اوست.</li>
+          <li>👹 <b>YTA (تو مقصری):</b> اشتباه از نویسنده بوده.</li>
+          <li>🤡 <b>ESH (هر دوتون مقصرین):</b> هر دو طرف یه جایی خراب کردن.</li>
+          <li>👾 <b>INFO (اطلاعات کافی نیست):</b> برای داوری، اطلاعات بیشتری لازمه.</li>
+        </ul>
+        <p class="text-[11px] text-gray-500 mt-3">هر نفر برای هر گفتگو فقط یک بار رأی می‌ده و رأی‌ها نهایی‌ان.</p>
+      </div>
+    </div>
+
+    <div class="paper p-6 bg-[#e4f0d8]">
+      <h3 class="font-black text-base mb-2">ناشناس بودن یعنی چی؟</h3>
+      <p class="text-xs text-gray-700 leading-relaxed">
+        ثبت‌نام اجباری نمی‌خوایم. می‌تونی فقط نگاه کنی، یا اگه خواستی پروفایل خودت رو بسازی.
+        ایمیل، شماره یا اسم واقعی از تو نمی‌گیریم. دقت کن که هویتت به همین مرورگر وصله؛ اگه کوکی‌ها رو پاک کنی، به حساب قبلیت دسترسی نداری.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= صفحه قوانین ================= -->
+  <section id="page-rules" class="page">
+    <div class="paper p-6 mb-4">
+      <span class="tag text-xs px-3 py-1 inline-block mb-2">قوانین جامعه</span>
+      <h2 class="font-black text-2xl text-[#23302b] mb-2">قوانین تالار گپ‌کنی</h2>
+      <p class="text-xs text-gray-600 mb-4">تالار وقتی خوبه که همه امن باشن. این‌ها چیزهایی‌ان که اینجا جایی ندارن.</p>
+      <div class="space-y-3 text-sm">
+        <div><div class="font-black">افشای هویت (Doxxing)</div><div class="text-xs text-gray-600">اسم کامل، آدرس، محل کار، شماره تلفن، آیدی شبکه‌های اجتماعی و هر چیزی که بشه به نفر رو باهاش پیدا کرد.</div></div>
+        <div><div class="font-black">تهدید و آزار</div><div class="text-xs text-gray-600">تهدید، تحقیر هدفمند، دعوت به آزار یا هماهنگی برای مزاحمت.</div></div>
+        <div><div class="font-black">نفرت‌پراکنی</div><div class="text-xs text-gray-600">توهین به آدم‌ها به خاطر قومیت، جنسیت، دین، گرایش جنسی، معلولیت یا هر ویژگی هویتی.</div></div>
+        <div><div class="font-black">محتوای خصوصی بدون رضایت</div><div class="text-xs text-gray-600">تصویر یا توصیف صریح خصوصی از کسی که رضایت نداده.</div></div>
+        <div><div class="font-black">اسپم و تبلیغ</div><div class="text-xs text-gray-600">لینک، تبلیغ، کانال، فروش و گفتگوهای تکراری.</div></div>
+      </div>
+    </div>
+    <div class="paper p-6 mb-4">
+      <h3 class="font-black text-base mb-2">رفتار تو بحث‌ها</h3>
+      <p class="text-sm text-gray-700 leading-relaxed">می‌تونی موافق یا مخالف باشی، ولی به آدم‌ها حمله نکن؛ به موضوع نظر بده. نویسنده هم یه آدمه، حتی اگه مقصر باشه.</p>
+    </div>
+    <div class="paper p-6 bg-[#fdf3ec]">
+      <h3 class="font-black text-base mb-2">گزارش‌دادن و بررسی</h3>
+      <p class="text-sm text-gray-700 leading-relaxed">زیر هر گفتگو و کامنت دکمه‌ی «گزارش» هست. هر گزارش توسط تیم تالار بررسی می‌شه و هویت گزارش‌دهنده پیش هیچ‌کس فاش نمی‌شه.</p>
+    </div>
+  </section>
+</main>
+
+<!-- فوتر -->
+<footer class="bg-[#e4f0d8] border-t-3 border-[#23302b] mt-10 py-6 px-3">
+  <div class="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-5 text-xs text-[#23302b]">
+    <div>
+      <div class="font-black text-base mb-1">گپ‌کنی</div>
+      <p class="leading-relaxed text-gray-700">تالار سوال، گپ و داوری. بپرس، بگو، بشنو، داوری کن!</p>
+    </div>
+    <div>
+      <div class="font-black mb-1">تالار</div>
+      <ul class="space-y-1 text-gray-700">
+        <li><button onclick="navigateTo('posts')" class="underline">همه‌ی گفتگوها</button></li>
+        <li><button onclick="navigateTo('cats')" class="underline">موضوع‌ها</button></li>
+        <li><button onclick="navigateTo('new')" class="underline">ثبت گفتگو</button></li>
+      </ul>
+    </div>
+    <div>
+      <div class="font-black mb-1">درباره</div>
+      <ul class="space-y-1 text-gray-700">
+        <li><button onclick="navigateTo('about')" class="underline">درباره‌ی ما</button></li>
+        <li><button onclick="navigateTo('rules')" class="underline">قوانین جامعه</button></li>
+      </ul>
+    </div>
+    <div>
+      <div class="font-black mb-1">ارتباط</div>
+      <p class="text-gray-700">پیشنهاد یا انتقاد؟ از دکمه‌ی گزارش داخل گفتگوها استفاده کن.</p>
+    </div>
+  </div>
+</footer>
+
+<!-- مودال گفتگو -->
+<div id="postModal" class="fixed inset-0 bg-black/55 z-50 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="bg-[#f5f7f2] w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-2xl overflow-hidden flex flex-col border-2 border-[#23302b] shadow-2xl">
+    <div class="flex items-center justify-between p-4 border-b-2 border-[#23302b] bg-[#e4f0d8]">
+      <h3 class="font-black text-[#23302b]">گفتگو و رأی‌گیری</h3>
+      <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white border-2 border-[#23302b] flex items-center justify-center font-black text-[#23302b]">✕</button>
+    </div>
+    <div id="modalContent" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+    <div class="p-4 border-t-2 border-[#23302b] bg-[#fffdf8]">
+      <div class="flex gap-2">
+        <input id="replyInput" type="text" placeholder="پاسخ یا نظرت رو بنویس..." class="input-box flex-1 px-4 py-2.5 text-sm" />
+        <button onclick="addReply()" class="btn-main px-4 py-2.5 text-sm">ارسال</button>
+      </div>
+      <label class="flex items-center gap-2 mt-2 cursor-pointer">
+        <input type="checkbox" id="replyAnonymous" class="w-4 h-4 accent-[#a9d18e]" checked />
+        <span class="text-xs text-gray-600 font-bold">ناشناس جواب بده</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= ثابت‌ها ================= */
+const VOTE_TYPES = [
+  { key: 'NTA', label: 'حق با توئه', desc: 'NTA', color: '#3c7a3c', emoji: '🐸' },
+  { key: 'YTA', label: 'تو مقصری', desc: 'YTA', color: '#c05a3c', emoji: '👹' },
+  { key: 'ESH', label: 'هر دوتون مقصرین', desc: 'ESH', color: '#b8860b', emoji: '🤡' },
+  { key: 'INFO', label: 'اطلاعات کافی نیست', desc: 'INFO', color: '#4a6fa5', emoji: '👾' }
+];
+
+const CATEGORIES = [
+  { name: 'روابط', desc: 'عشق، دوستی، جدایی و رابطه‌های عاطفی', emoji: '💔' },
+  { name: 'خانواده', desc: 'والدین، خواهر و برادر، فامیل', emoji: '🏡' },
+  { name: 'هم‌خانه', desc: 'قوانین خونه، ظرف‌ها و قبض‌ها', emoji: '🏠' },
+  { name: 'دوستی', desc: 'شوخی، قرض، دلخوری بین دوستان', emoji: '🤝' },
+  { name: 'کار و شغل', desc: 'همکار، رئیس، استخدام، مصاحبه', emoji: '💼' },
+  { name: 'تحصیل و کنکور', desc: 'درس، دانشگاه، امتحان، انتخاب رشته', emoji: '📚' },
+  { name: 'تکنولوژی و موبایل', desc: 'گوشی، کامپیوتر، نرم‌افزار، اینترنت', emoji: '📱' },
+  { name: 'پول و خرید', desc: 'قرض، بودجه، خرید، حقوق', emoji: '💰' },
+  { name: 'سلامت و روان', desc: 'استرس، خواب، تغذیه، ورزش، مشاوره', emoji: '🧠' },
+  { name: 'زیبایی و مد', desc: 'لباس، آرایش، مو، استایل', emoji: '💅' },
+  { name: 'غذا و آشپزی', desc: 'دستور پخت، رستوران، رژیم', emoji: '🍲' },
+  { name: 'سفر و گردش', desc: 'مقصد، بلیط، اقامت، تور', emoji: '✈️' },
+  { name: 'خودرو', desc: 'خرید ماشین، تعمیر، رانندگی', emoji: '🚗' },
+  { name: 'ورزش', desc: 'فوتبال، بدنسازی، تمرین', emoji: '⚽' },
+  { name: 'سرگرمی و هنر', desc: 'فیلم، کتاب، موسیقی، نقاشی', emoji: '🎨' },
+  { name: 'سایر', desc: 'هر چیزی که تو دسته‌های بالا جا نشد', emoji: '❓' }
+];
+
+const JOBS = ['همه', 'دانش‌آموز', 'دانشجو', 'کارمند', 'آزاد', 'پزشکی', 'مهندسی', 'آموزش', 'بیکار', 'بازنشسته', 'سایر'];
+const AGES = ['همه', 'زیر ۱۸', '۱۸ تا ۲۴', '۲۵ تا ۳۴', '۳۵ تا ۴۴', '۴۵ تا ۵۴', 'بالای ۵۵'];
+const GENDERS = ['همه', 'مرد', 'زن', 'ترجیح می‌دم نگم'];
+
+const AVATAR_COLORS = ['#6b3fa0', '#3c7a3c', '#c05a3c', '#4a6fa5', '#b8860b', '#a0446e', '#2f6f6f'];
+
+/* ================= وضعیت ================= */
+let currentUserProfile = null;
+try { currentUserProfile = JSON.parse(localStorage.getItem('gap_profile') || 'null'); } catch(e) { currentUserProfile = null; }
+let profiles = {};
+try { profiles = JSON.parse(localStorage.getItem('gap_profiles') || '{}'); } catch(e) { profiles = {}; }
+let posts = [];
+try { posts = JSON.parse(localStorage.getItem('gap_posts') || '[]'); } catch(e) { posts = []; }
+let myVotes = {};
+try { myVotes = JSON.parse(localStorage.getItem('gap_myvotes') || '{}'); } catch(e) { myVotes = {}; }
+let currentPostId = null;
+let currentFilter = 'همه';
+
+/* ================= شروع ================= */
+document.addEventListener('DOMContentLoaded', function() {
+  initSelects();
+  updateUserArea();
+  if (!Array.isArray(posts) || posts.length === 0) seedSamplePosts();
+  renderStats();
+  renderHomePosts();
+  renderAllPosts();
+  renderCats();
+  renderProfilePage();
+});
+
+/* ================= پر کردن سلکت‌ها ================= */
+function initSelects() {
+  var catSelect = document.getElementById('postCategory');
+  if (catSelect) {
+    catSelect.innerHTML = CATEGORIES.map(function(c) {
+      return '<option value="' + c.name + '">' + c.emoji + ' ' + c.name + '</option>';
+    }).join('');
+  }
+  var fCat = document.getElementById('filterCategory');
+  if (fCat) {
+    fCat.innerHTML = '<option value="همه">همه‌ی موضوع‌ها</option>' +
+      CATEGORIES.map(function(c) { return '<option value="' + c.name + '">' + c.emoji + ' ' + c.name + '</option>'; }).join('');
+  }
+  var fJob = document.getElementById('filterJob');
+  if (fJob) {
+    fJob.innerHTML = JOBS.map(function(j) { return '<option value="' + j + '">' + (j === 'همه' ? 'همه‌ی شغل‌ها' : j) + '</option>'; }).join('');
+  }
+  var fAge = document.getElementById('filterAge');
+  if (fAge) {
+    fAge.innerHTML = AGES.map(function(a) { return '<option value="' + a + '">' + (a === 'همه' ? 'همه‌ی رده‌های سنی' : a) + '</option>'; }).join('');
+  }
+  var fGen = document.getElementById('filterGender');
+  if (fGen) {
+    fGen.innerHTML = GENDERS.map(function(g) { return '<option value="' + g + '">' + (g === 'همه' ? 'همه‌ی جنسیت‌ها' : g) + '</option>'; }).join('');
+  }
+}
+
+/* ================= ناوبری ================= */
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  var target = document.getElementById('page-' + page);
+  if (target) target.classList.add('active');
+
+  document.querySelectorAll('header nav .nav-btn').forEach(function(b) { b.classList.remove('active'); });
+  var navBtn = document.getElementById('nav-' + page);
+  if (navBtn) navBtn.classList.add('active');
+
+  if (page === 'home') { renderHomePosts(); renderStats(); }
+  if (page === 'posts') renderAllPosts();
+  if (page === 'cats') renderCats();
+  if (page === 'profile') renderProfilePage();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function filterByCategory(cat) {
+  var fCat = document.getElementById('filterCategory');
+  if (fCat) fCat.value = cat;
+  navigateTo('posts');
+  renderAllPosts();
+}
+
+/* ================= کاربر و پروفایل ================= */
+function updateUserArea() {
+  var area = document.getElementById('userArea');
+  if (!area) return;
+  if (currentUserProfile) {
+    var color = currentUserProfile.color || '#6b3fa0';
+    area.innerHTML =
+      '<button onclick="navigateTo(\'profile\')" class="flex items-center gap-1.5 bg-white border-2 border-[#23302b] px-2 py-1 rounded-full">' +
+      '<span class="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-black" style="background:' + color + '">' +
+      escapeHtml(currentUserProfile.name.charAt(0)) + '</span>' +
+      '<span class="text-xs font-black">' + escapeHtml(currentUserProfile.name) + '</span>' +
+      '</button>' +
+      '<button onclick="logout()" class="nav-btn text-xs">خروج</button>';
+  } else {
+    area.innerHTML = '<button onclick="navigateTo(\'profile\')" class="btn-main text-xs px-4 py-1.5">پروفایل / ورود</button>';
+  }
+}
+
+function logout() {
+  currentUserProfile = null;
+  localStorage.removeItem('gap_profile');
+  updateUserArea();
+  renderProfilePage();
+  showToast('از پروفایل خارج شدی 👋');
+}
+
+/* ================= رندر صفحه پروفایل ================= */
+function renderProfilePage() {
+  var box = document.getElementById('profileContent');
+  if (!box) return;
+
+  if (!currentUserProfile) {
+    box.innerHTML =
+      '<div class="paper p-6 mb-4">' +
+      '<span class="tag text-xs px-3 py-1 inline-block mb-2">پروفایل اختیاری</span>' +
+      '<h2 class="font-black text-2xl text-[#23302b] mb-2">پروفایل شخصی</h2>' +
+      '<p class="text-sm text-gray-700 leading-relaxed mb-4">' +
+      'می‌تونی فقط نگاه کنی و چیزی نسازی. ولی اگه بخوای پیام بذاری یا جواب کسی رو بدی، می‌تونی یه پروفایل ساده بسازی تا بقیه بشناسنت.' +
+      '</p>' +
+      '<div class="paper-soft p-4 bg-[#f5f7f2] mb-4">' +
+      '<div class="text-xs font-black mb-2">چی لازمه؟</div>' +
+      '<ul class="text-xs text-gray-700 space-y-1 list-disc pr-5">' +
+      '<li>فقط یه اسم نمایشی (می‌تونه ناشناس هم باشه)</li>' +
+      '<li>سن (اختیاری)، شغل (اختیاری)، جنسیت (اختیاری)</li>' +
+      '<li>یه بیوی کوتاه (اختیاری)</li>' +
+      '<li>یه رنگ آواتار</li>' +
+      '</ul>' +
+      '</div>' +
+      '<button onclick="openProfileEditor()" class="btn-main px-5 py-2.5 text-sm">ساخت پروفایل</button>' +
+      '<button onclick="showToast(\'می‌تونی بدون پروفایل هم فقط نگاه کنی ✅\')" class="nav-btn px-5 py-2.5 text-sm mr-2">فقط نگاه می‌کنم</button>' +
+      '</div>';
+    return;
+  }
+
+  var p = currentUserProfile;
+  var myPosts = posts.filter(function(x) { return x.authorId === p.id; });
+  var myReplies = 0;
+  posts.forEach(function(x) {
+    (x.replies || []).forEach(function(r) { if (r.authorId === p.id) myReplies++; });
+  });
+
+  box.innerHTML =
+    '<div class="paper p-6 mb-4">' +
+    '<div class="flex items-start gap-4 flex-wrap">' +
+    '<div class="avatar-lg" style="background:' + (p.color || '#6b3fa0') + '">' + escapeHtml(p.name.charAt(0)) + '</div>' +
+    '<div class="flex-1 min-w-0">' +
+    '<h2 class="font-black text-2xl text-[#23302b]">' + escapeHtml(p.name) + '</h2>' +
+    '<div class="flex flex-wrap gap-1.5 mt-1">' +
+    (p.age ? '<span class="tag text-[11px] px-2 py-0.5">' + escapeHtml(p.age) + '</span>' : '') +
+    (p.job ? '<span class="tag text-[11px] px-2 py-0.5">' + escapeHtml(p.job) + '</span>' : '') +
+    (p.gender ? '<span class="tag text-[11px] px-2 py-0.5">' + escapeHtml(p.gender) + '</span>' : '') +
+    '</div>' +
+    (p.bio ? '<p class="text-sm text-gray-700 mt-2 leading-relaxed">' + escapeHtml(p.bio) + '</p>' : '') +
+    '<div class="flex gap-3 mt-3 text-xs font-bold text-gray-600">' +
+    '<span>🗣 ' + toFa(myPosts.length) + ' گفتگو</span>' +
+    '<span>💬 ' + toFa(myReplies) + ' پاسخ</span>' +
+    '</div>' +
+    '</div>' +
+    '</div>' +
+    '<div class="flex flex-wrap gap-2 mt-4">' +
+    '<button onclick="openProfileEditor()" class="btn-main px-4 py-2 text-xs">ویرایش پروفایل</button>' +
+    '<button onclick="navigateTo(\'new\')" class="nav-btn px-4 py-2 text-xs">ثبت گفتگوی جدید</button>' +
+    '<button onclick="logout()" class="nav-btn px-4 py-2 text-xs text-red-700">خروج</button>' +
+    '</div>' +
+    '</div>' +
+
+    '<div class="paper p-5 mb-4">' +
+    '<h3 class="font-black text-base text-[#23302b] mb-3">گفتگوهای من (' + toFa(myPosts.length) + ')</h3>' +
+    (myPosts.length === 0
+      ? '<p class="text-xs text-gray-500">هنوز گفتگویی ثبت نکردی.</p>'
+      : '<div class="space-y-3">' + myPosts.map(function(x) {
+          return '<div class="paper-soft p-3 cursor-pointer hover:bg-[#e4f0d8]" onclick="openPost(\'' + x.id + '\')">' +
+            '<div class="text-[11px] font-black text-[#6b3fa0]">' + escapeHtml(x.category) + ' · ' + escapeHtml(x.type || 'گفتگو') + '</div>' +
+            '<div class="font-black text-sm text-[#23302b]">' + escapeHtml(x.title || x.content.substring(0, 40)) + '</div>' +
+            '</div>';
+        }).join('') + '</div>') +
+    '</div>';
+}
+
+/* ================= ویرایشگر پروفایل ================= */
+function openProfileEditor() {
+  var p = currentUserProfile || {};
+  var name = prompt('اسم نمایشی (می‌تونی ناشناس بنویسی):', p.name || '');
+  if (name === null) return;
+  name = name.trim();
+  if (name.length < 2) { showToast('اسم نمایشی حداقل ۲ حرف باشه!'); return; }
+
+  var age = prompt('رده سنی (اختیاری - مثلاً ۱۸ تا ۲۴ یا خالی):', p.age || '');
+  var job = prompt('شغل (اختیاری - مثلاً دانشجو یا خالی):', p.job || '');
+  var gender = prompt('جنسیت (اختیاری - مرد / زن / خالی):', p.gender || '');
+  var bio = prompt('بیوی کوتاه (اختیاری):', p.bio || '');
+  var color = prompt('رنگ آواتار (یکی از این‌ها: ' + AVATAR_COLORS.join(' , ') + ')', p.color || AVATAR_COLORS[0]);
+  if (AVATAR_COLORS.indexOf(color) === -1) color = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
+
+  currentUserProfile = {
+    id: p.id || ('u_' + Date.now().toString()),
+    name: name,
+    age: (age || '').trim(),
+    job: (job || '').trim(),
+    gender: (gender || '').trim(),
+    bio: (bio || '').trim(),
+    color: color,
+    createdAt: p.createdAt || new Date().toISOString()
+  };
+  localStorage.setItem('gap_profile', JSON.stringify(currentUserProfile));
+  profiles[currentUserProfile.id] = currentUserProfile;
+  localStorage.setItem('gap_profiles', JSON.stringify(profiles));
+  updateUserArea();
+  renderProfilePage();
+  showToast('پروفایلت ذخیره شد ✅');
+}
+
+/* ================= آمار ================= */
+function renderStats() {
+  var open = posts.length;
+  var votes = posts.reduce(function(s, p) { return s + totalVotes(p); }, 0);
+  var hot = posts.filter(function(p) { return p.replies && p.replies.length > 0; }).length;
+  var replies = posts.reduce(function(s, p) { return s + (p.replies ? p.replies.length : 0); }, 0);
+
+  var elOpen = document.getElementById('statOpen'); if (elOpen) elOpen.textContent = toFa(open);
+  var elVotes = document.getElementById('statVotes'); if (elVotes) elVotes.textContent = toFa(votes);
+  var elHot = document.getElementById('statHot'); if (elHot) elHot.textContent = toFa(hot);
+  var elReplies = document.getElementById('statReplies'); if (elReplies) elReplies.textContent = toFa(replies);
+}
+
+function totalVotes(post) {
+  var v = post.votes || {};
+  return (v.NTA || 0) + (v.YTA || 0) + (v.ESH || 0) + (v.INFO || 0);
+}
+
+function votePercent(post, key) {
+  var t = totalVotes(post);
+  if (!t) return 0;
+  return Math.round(((post.votes[key] || 0) / t) * 100);
+}
+
+function toFa(n) {
+  return String(n).replace(/\d/g, function(d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; });
+}
+
+/* ================= رندر موضوع‌ها ================= */
+function renderCats() {
+  var grid = document.getElementById('catsGrid');
+  if (!grid) return;
+  grid.innerHTML = CATEGORIES.map(function(c) {
+    var count = posts.filter(function(p) { return p.category === c.name; }).length;
+    return '<button onclick="filterByCategory(\'' + c.name + '\')" class="paper cat-card p-4 text-right w-full">' +
+      '<div class="text-2xl mb-1">' + c.emoji + '</div>' +
+      '<div class="font-black text-sm text-[#23302b]">' + c.name + '</div>' +
+      '<div class="text-xs text-gray-500 mt-1">' + c.desc + '</div>' +
+      '<div class="text-[11px] font-bold text-[#4f6b43] mt-2">' + toFa(count) + ' گفتگو</div>' +
+      '</button>';
+  }).join('');
+}
+
+/* ================= رندر گفتگوها ================= */
+function renderHomePosts() {
+  var container = document.getElementById('homePostsContainer');
+  if (!container) return;
+  container.innerHTML = posts.slice(0, 6).map(function(post) { return postCardHtml(post); }).join('');
+}
+
+function renderAllPosts() {
+  var container = document.getElementById('postsContainer');
+  if (!container) return;
+
+  var fCat = document.getElementById('filterCategory') ? document.getElementById('filterCategory').value : 'همه';
+  var fJob = document.getElementById('filterJob') ? document.getElementById('filterJob').value : 'همه';
+  var fAge = document.getElementById('filterAge') ? document.getElementById('filterAge').value : 'همه';
+  var fGen = document.getElementById('filterGender') ? document.getElementById('filterGender').value : 'همه';
+
+  var list = posts.slice();
+  if (fCat && fCat !== 'همه') list = list.filter(function(p) { return p.category === fCat; });
+  if (fJob && fJob !== 'همه') list = list.filter(function(p) { return p.authorJob === fJob; });
+  if (fAge && fAge !== 'همه') list = list.filter(function(p) { return p.authorAge === fAge; });
+  if (fGen && fGen !== 'همه') list = list.filter(function(p) { return p.authorGender === fGen; });
+
+  if (list.length === 0) {
+    container.innerHTML = '<div class="paper p-8 text-center text-gray-600 font-bold col-span-2">گفتگویی با این فیلترها پیدا نشد.</div>';
+    return;
+  }
+  container.innerHTML = list.map(function(post) { return postCardHtml(post); }).join('');
+}
+
+function postCardHtml(post) {
+  var tv = totalVotes(post);
+  var top = null;
+  var pct = 0;
+  if (tv) {
+    top = VOTE_TYPES.reduce(function(a, b) {
+      return ((post.votes[a.key] || 0) >= (post.votes[b.key] || 0)) ? a : b;
+    });
+    pct = votePercent(post, top.key);
+  }
+  var authorName = post.isAnonymous ? 'ناشناس' : (post.author || 'کاربر');
+  var color = post.isAnonymous ? '#6b3fa0' : (post.authorColor || '#3c7a3c');
+  return '<article class="paper p-5 cursor-pointer hover:-translate-y-0.5 transition" onclick="openPost(\'' + post.id + '\')">' +
+    '<div class="flex items-start gap-3">' +
+    '<div class="avatar-circle" style="background:' + color + '">' +
+    (post.isAnonymous ? '؟' : escapeHtml((post.author || 'ک').charAt(0))) + '</div>' +
+    '<div class="flex-1 min-w-0">' +
+    '<div class="flex items-center gap-2 mb-1 flex-wrap">' +
+    '<span class="font-black text-sm" style="color:' + color + '">' + escapeHtml(authorName) + '</span>' +
+    '<span class="text-xs text-gray-500">' + timeAgo(post.createdAt) + '</span>' +
+    '</div>' +
+    '<div class="flex flex-wrap gap-1 mb-1.5">' +
+    '<span class="tag text-[10px] px-2 py-0.5">' + escapeHtml(post.category) + '</span>' +
+    (post.type ? '<span class="tag text-[10px] px-2 py-0.5 bg-[#f4a58a]">' + escapeHtml(post.type) + '</span>' : '') +
+    '</div>' +
+    (post.title ? '<h4 class="font-black text-base text-[#23302b] mb-1">' + escapeHtml(post.title) + '</h4>' : '') +
+    '<p class="post-text text-gray-800 text-sm leading-relaxed">' + escapeHtml(post.content.substring(0, 180)) + (post.content.length > 180 ? '...' : '') + '</p>' +
+    '<div class="flex items-center justify-between mt-3 flex-wrap gap-2">' +
+    '<div class="flex items-center gap-3 text-xs text-gray-600 font-bold">' +
+    '<span>💬 ' + toFa(post.replies ? post.replies.length : 0) + ' پاسخ</span>' +
+    (post.type === 'ماجرا و داوری' || post.type === 'نظرخواهی'
+      ? '<span>🗳 ' + toFa(tv) + ' رأی</span>'
+      : '') +
+    '</div>' +
+    (top
+      ? '<span class="text-xs font-black px-2.5 py-1 rounded-lg border-2 border-[#23302b]" style="background:' + top.color + '22; color:' + top.color + '">' + top.label + ' ' + toFa(pct) + '٪</span>'
+      : '') +
+    '</div></div></div></article>';
+}
+
+/* ================= ثبت گفتگو ================= */
+function createPost() {
+  var title = document.getElementById('postTitle').value.trim();
+  var content = document.getElementById('postContent').value.trim();
+  var extra = document.getElementById('postExtra').value.trim();
+  var isAnonymous = document.getElementById('isAnonymous').checked;
+  var category = document.getElementById('postCategory').value;
+  var type = document.getElementById('postType').value;
+
+  if (content.length < 8) {
+    showToast('متن باید حداقل ۸ حرف باشه!');
+    return;
+  }
+
+  var p = currentUserProfile || {};
+  var newPost = {
+    id: Date.now().toString(),
+    title: title,
+    content: content,
+    extra: extra,
+    type: type,
+    author: isAnonymous ? null : (p.name || 'مهمان'),
+    authorId: isAnonymous ? null : (p.id || null),
+    authorColor: isAnonymous ? null : (p.color || '#3c7a3c'),
+    authorAge: isAnonymous ? '' : (p.age || ''),
+    authorJob: isAnonymous ? '' : (p.job || ''),
+    authorGender: isAnonymous ? '' : (p.gender || ''),
+    isAnonymous: isAnonymous,
+    createdAt: new Date().toISOString(),
+    votes: { NTA: 0, YTA: 0, ESH: 0, INFO: 0 },
+    replies: [],
+    category: category
+  };
+  posts.unshift(newPost);
+  savePosts();
+
+  document.getElementById('postTitle').value = '';
+  document.getElementById('postContent').value = '';
+  document.getElementById('postExtra').value = '';
+
+  renderStats();
+  renderAllPosts();
+  renderHomePosts();
+  renderCats();
+  showToast('گفتگوت ثبت شد ✅');
+  navigateTo('posts');
+}
+
+/* ================= رأی‌گیری ================= */
+function vote(postId, type) {
+  if (myVotes[postId]) {
+    showToast('قبلاً رأی دادی! رأی‌ها نهایی‌ان.');
+    return;
+  }
+  var post = posts.find(function(p) { return p.id === postId; });
+  if (!post) return;
+  if (!post.votes) post.votes = { NTA: 0, YTA: 0, ESH: 0, INFO: 0 };
+  post.votes[type] = (post.votes[type] || 0) + 1;
+  myVotes[postId] = type;
+  savePosts();
+  saveVotes();
+  renderStats();
+  renderAllPosts();
+  renderHomePosts();
+  if (currentPostId === postId) openPost(postId);
+  showToast('رأیت ثبت شد ✅');
+}
+
+function saveVotes() {
+  localStorage.setItem('gap_myvotes', JSON.stringify(myVotes));
+}
+
+/* ================= مودال گفتگو ================= */
+function openPost(id) {
+  currentPostId = id;
+  var post = posts.find(function(p) { return p.id === id; });
+  if (!post) return;
+
+  var tv = totalVotes(post);
+  var my = myVotes[post.id];
+  var showVote = (post.type === 'ماجرا و داوری' || post.type === 'نظرخواهی');
+  var authorName = post.isAnonymous ? 'ناشناس' : (post.author || 'کاربر');
+  var color = post.isAnonymous ? '#6b3fa0' : (post.authorColor || '#3c7a3c');
+
+  var profileMeta = '';
+  if (!post.isAnonymous) {
+    var meta = [];
+    if (post.authorAge) meta.push('سن: ' + post.authorAge);
+    if (post.authorJob) meta.push('شغل: ' + post.authorJob);
+    if (post.authorGender) meta.push('جنسیت: ' + post.authorGender);
+    if (meta.length) profileMeta = '<div class="text-[11px] text-gray-500 mt-0.5">' + meta.join(' · ') + '</div>';
+  }
+
+  var voteBtns = VOTE_TYPES.map(function(t) {
+    return '<button onclick="vote(\'' + post.id + '\',\'' + t.key + '\')" ' +
+      'class="vote-box ' + (my === t.key ? 'active' : '') + ' ' + (my ? 'locked' : '') + '" ' +
+      'style="color:' + t.color + ';">' +
+      '<div class="text-2xl">' + t.emoji + '</div>' +
+      '<div class="text-xs font-black">' + t.label + '</div>' +
+      '<div class="text-[10px] text-gray-500">' + t.desc + '</div>' +
+      '</button>';
+  }).join('');
+
+  var bars = VOTE_TYPES.map(function(t) {
+    var pct = votePercent(post, t.key);
+    return '<div class="mb-2.5">' +
+      '<div class="flex justify-between text-xs mb-1">' +
+      '<span style="color:' + t.color + '" class="font-black">' + t.label + '</span>' +
+      '<span class="text-gray-600 font-bold">' + toFa(pct) + '٪</span>' +
+      '</div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%; background:' + t.color + '"></div></div>' +
+      '</div>';
+  }).join('');
+
+  var repliesHtml = post.replies.map(function(r) {
+    var rColor = r.isAnonymous ? '#6b3fa0' : (r.authorColor || '#3c7a3c');
+    return '<div class="flex gap-3">' +
+      '<div class="avatar-circle" style="background:' + rColor + '; width:36px; height:36px; font-size:13px">' +
+      (r.isAnonymous ? '؟' : escapeHtml((r.author || 'ک').charAt(0))) + '</div>' +
+      '<div class="flex-1 bg-[#fdf6f0] rounded-xl p-3 border-2 border-[#23302b]">' +
+      '<div class="text-xs font-black" style="color:' + rColor + '">' +
+      (r.isAnonymous ? 'ناشناس' : escapeHtml(r.author || 'کاربر')) +
+      ' <span class="text-gray-400 font-normal">' + timeAgo(r.createdAt) + '</span>' +
+      '</div>' +
+      '<p class="text-sm text-gray-700 mt-1">' + escapeHtml(r.content) + '</p>' +
+      '</div></div>';
+  }).join('');
+
+  document.getElementById('modalContent').innerHTML =
+    '<div class="mb-6">' +
+    '<div class="flex items-center gap-2 mb-3">' +
+    '<div class="avatar-circle" style="background:' + color + '">' +
+    (post.isAnonymous ? '؟' : escapeHtml((post.author || 'ک').charAt(0))) + '</div>' +
+    '<div>' +
+    '<div class="font-black text-sm text-gray-900">' + escapeHtml(authorName) + '</div>' +
+    '<div class="text-xs text-gray-500">' + timeAgo(post.createdAt) + ' · ' + escapeHtml(post.category) + (post.type ? ' · ' + escapeHtml(post.type) : '') + '</div>' +
+    profileMeta +
+    '</div>' +
+    '</div>' +
+    (post.title ? '<h3 class="font-black text-lg text-[#23302b] mb-2">' + escapeHtml(post.title) + '</h3>' : '') +
+    '<div class="paper rounded-2xl p-4 mb-4">' +
+    '<p class="post-text text-gray-900 leading-relaxed">' + escapeHtml(post.content) + '</p>' +
+    '</div>' +
+    (post.extra ? '<div class="paper-soft p-3 mb-4 bg-[#fdf3ec]"><div class="text-xs font-black mb-1">توضیح اضافه از نویسنده:</div><p class="text-xs text-gray-700 leading-relaxed">' + escapeHtml(post.extra) + '</p></div>' : '') +
+    (showVote
+      ? '<div class="paper rounded-2xl p-4 mb-4">' +
+        '<div class="flex items-center justify-between mb-3">' +
+        '<h4 class="font-black text-gray-900">تو چی فکر می‌کنی؟</h4>' +
+        '<span class="text-xs text-gray-500 font-bold">' + toFa(tv) + ' رأی</span>' +
+        '</div>' +
+        '<p class="text-xs text-gray-600 mb-3">تالار منتظر رأی توئه. رأی‌ها نهایی‌ان و بعداً نمی‌شه عوضشون کرد؛ پس خوب فکر کن.</p>' +
+        '<div class="grid grid-cols-2 gap-2">' + voteBtns + '</div>' +
+        '</div>' +
+        '<div class="paper rounded-2xl p-4 mb-4">' +
+        '<div class="font-black text-sm text-gray-900 mb-3">نتیجه رأی‌گیری</div>' +
+        (tv ? bars : '<p class="text-gray-500 text-xs text-center py-4">هنوز رأیی ثبت نشده</p>') +
+        '</div>'
+      : '') +
+    '</div>' +
+    '<div class="paper rounded-2xl p-4">' +
+    '<h4 class="font-black text-sm mb-3 text-gray-900">پاسخ‌ها (' + toFa(post.replies.length) + ')</h4>' +
+    '<div class="space-y-3">' +
+    (post.replies.length === 0 ? '<p class="text-gray-500 text-sm text-center py-6">هنوز پاسخی نیست...</p>' : repliesHtml) +
+    '</div>' +
+    '</div>';
+
+  document.getElementById('postModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  document.getElementById('postModal').classList.add('hidden');
+  document.body.style.overflow = '';
+  currentPostId = null;
+}
+
+/* ================= پاسخ ================= */
+function addReply() {
+  if (!currentPostId) return;
+  var content = document.getElementById('replyInput').value.trim();
+  var isAnonymous = document.getElementById('replyAnonymous').checked;
+  if (!content) { showToast('متن پاسخ نمی‌تونه خالی باشه!'); return; }
+  var post = posts.find(function(p) { return p.id === currentPostId; });
+  if (!post) return;
+
+  var p = currentUserProfile || {};
+  post.replies.push({
+    id: Date.now().toString(),
+    content: content,
+    author: isAnonymous ? null : (p.name || 'مهمان'),
+    authorId: isAnonymous ? null : (p.id || null),
+    authorColor: isAnonymous ? null : (p.color || '#3c7a3c'),
+    isAnonymous: isAnonymous,
+    createdAt: new Date().toISOString()
+  });
+  savePosts();
+  document.getElementById('replyInput').value = '';
+  openPost(currentPostId);
+  renderStats();
+  renderAllPosts();
+  renderHomePosts();
+  showToast('پاسخت ثبت شد ✅');
+}
+
+/* ================= ذخیره‌سازی ================= */
+function savePosts() {
+  localStorage.setItem('gap_posts', JSON.stringify(posts));
+}
+
+/* ================= جستجوی سراسری ================= */
+function doGlobalSearch() {
+  var input = document.getElementById('globalSearch');
+  var box = document.getElementById('searchResultsBox');
+  if (!input || !box) return;
+  var q = input.value.trim().toLowerCase();
+  if (!q) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+  box.classList.remove('hidden');
+  var results = [];
+  posts.forEach(function(p) {
+    if ((p.title || '').toLowerCase().indexOf(q) !== -1 ||
+        (p.content || '').toLowerCase().indexOf(q) !== -1 ||
+        (p.category || '').toLowerCase().indexOf(q) !== -1) {
+      results.push({ type: 'گفتگو', post: p, text: p.title || p.content });
+    }
+    (p.replies || []).forEach(function(r) {
+      if ((r.content || '').toLowerCase().indexOf(q) !== -1) {
+        results.push({ type: 'پاسخ', post: p, text: r.content });
+      }
+    });
+  });
+  if (results.length === 0) {
+    box.innerHTML = '<div class="paper p-4 text-sm text-gray-600 font-bold">نتیجه‌ای پیدا نشد.</div>';
+    return;
+  }
+  box.innerHTML = results.slice(0, 12).map(function(r) {
+    return '<div class="paper p-4 cursor-pointer hover:bg-[#e4f0d8]" onclick="openPost(\'' + r.post.id + '\')">' +
+      '<div class="text-[11px] font-black text-[#6b3fa0]">' + r.type + ' · ' + escapeHtml(r.post.category) + '</div>' +
+      '<div class="text-sm text-gray-800 mt-1">' + escapeHtml(r.text.substring(0, 120)) + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+function clearSearch() {
+  var input = document.getElementById('globalSearch');
+  var box = document.getElementById('searchResultsBox');
+  if (input) input.value = '';
+  if (box) { box.classList.add('hidden'); box.innerHTML = ''; }
+}
+
+/* ================= کمکی ================= */
+function escapeHtml(text) {
+  var div = document.createElement('div');
+  div.textContent = text == null ? '' : text;
+  return div.innerHTML;
+}
+
+function timeAgo(dateStr) {
+  var seconds = Math.floor((new Date() - new Date(dateStr)) / 1000);
+  if (seconds < 60) return 'همین الان';
+  if (seconds < 3600) return Math.floor(seconds / 60) + ' دقیقه پیش';
+  if (seconds < 86400) return Math.floor(seconds / 3600) + ' ساعت پیش';
+  return Math.floor(seconds / 86400) + ' روز پیش';
+}
+
+function showToast(msg) {
+  var toast = document.getElementById('toast');
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.remove('hidden');
+  setTimeout(function() { toast.classList.add('hidden'); }, 2200);
+}
+
+/* ================= داده نمونه ================= */
+function seedSamplePosts() {
+  posts = [
+    {
+      id: '1', title: 'همخونه‌م لباس‌های منو می‌پوشه',
+      content: 'همخونه‌م بدون اجازه لباس‌های منو می‌پوشه و وقتی بهش گفتم ناراحت شد. من مقصرم که حساس شدم؟',
+      extra: 'چند بار دیگه هم اتفاق افتاده ولی این بار خیلی بدتر بود.',
+      type: 'ماجرا و داوری', author: null, isAnonymous: true,
+      authorAge: '', authorJob: '', authorGender: '',
+      createdAt: new Date(Date.now() - 1000 * 60 * 25).toISOString(),
+      votes: { NTA: 180, YTA: 40, ESH: 60, INFO: 10 },
+      replies: [
+        { id: 'r1', content: 'نه بابا حق کاملاً با توئه، مرز شخصی مهمه.', author: 'مینا', authorColor: '#c05a3c', isAnonymous: false, createdAt: new Date(Date.now() - 1000 * 60 * 15).toISOString() },
+        { id: 'r2', content: 'بهش واضح بگو این کارش درست نیست.', author: null, isAnonymous: true, createdAt: new Date(Date.now() - 1000 * 60 * 10).toISOString() }
+      ],
+      category: 'هم‌خانه'
+    },
+    {
+      id: '2', title: 'برنامه‌نویسی رو از کجا شروع کنم؟',
+      content: 'دانشجوی مکانیکم ولی می‌خوام برنامه‌نویسی یاد بگیرم. پایتون بهتره یا جاوااسکریپت؟ و چقدر زمان می‌بره تا بتونم پروژه بگیرم؟',
+      extra: '',
+      type: 'سوال', author: 'آرمان', authorColor: '#3c7a3c', authorAge: '۱۸ تا ۲۴', authorJob: 'دانشجو', authorGender: 'مرد',
+      isAnonymous: false, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
+      votes: { NTA: 0, YTA: 0, ESH: 0, INFO: 0 },
+      replies: [
+        { id: 'r3', content: 'پایتون برای شروع راحت‌تره، بعد جاوااسکریپت رو یاد بگیر.', author: 'سارا', authorColor: '#4a6fa5', isAnonymous: false, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString() }
+      ],
+      category: 'تکنولوژی و موبایل'
+    },
+    {
+      id: '3', title: 'رابطه‌مون سرد شده',
+      content: 'رابطه‌مون چند ماهه که سرد شده. نمی‌دونم باید حرف بزنم یا صبر کنم...',
+      extra: '',
+      type: 'ماجرا و داوری', author: null, isAnonymous: true,
+      authorAge: '', authorJob: '', authorGender: '',
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 9).toISOString(),
+      votes: { NTA: 230, YTA: 20, ESH: 80, INFO: 40 },
+      replies: [
+        { id: 'r4', content: 'حتماً حرف بزن. از احساس خودت بگو.', author: null, isAnonymous: true, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString() }
+      ],
+      category: 'روابط'
+    },
+    {
+      id: '4', title: 'همکارم کارمو به اسم خودش زد',
+      content: 'توی جلسه گفت این ایده منه در حالی که من هفته‌ها روش کار کرده بودم. چیکار کنم؟',
+      extra: '',
+      type: 'ماجرا و داوری', author: 'نگار', authorColor: '#a0446e', authorAge: '۲۵ تا ۳۴', authorJob: 'کارمند', authorGender: 'زن',
+      isAnonymous: false, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString(),
+      votes: { NTA: 140, YTA: 15, ESH: 25, INFO: 12 },
+      replies: [
+        { id: 'r5', content: 'مدرک داری؟ اگه داری سریع مطرح کن.', author: 'رضا', authorColor: '#2f6f6f', isAnonymous: false, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 10).toISOString() },
+        { id: 'r6', content: 'به مدیرت بگو ولی آروم و مستند.', author: null, isAnonymous: true, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString() }
+      ],
+      category: 'کار و شغل'
+    },
+    {
+      id: '5', title: 'پول قرض دادم پس نگرفتم',
+      content: 'به دوستم ۵ میلیون قرض دادم و حالا بعد از ۶ ماه هنوز پس نداده. چطوری بگم بدون اینکه رابطه خراب بشه؟',
+      extra: '',
+      type: 'نظرخواهی', author: null, isAnonymous: true,
+      authorAge: '', authorJob: '', authorGender: '',
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 20).toISOString(),
+      votes: { NTA: 190, YTA: 10, ESH: 20, INFO: 5 },
+      replies: [
+        { id: 'r7', content: 'مستقیم بگو. پول حق توئه.', author: 'علی', authorColor: '#b8860b', isAnonymous: false, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 18).toISOString() }
+      ],
+      category: 'پول و خرید'
+    },
+    {
+      id: '6', title: 'برای لاغری کدوم رژیم بهتره؟',
+      content: 'می‌خوام ۱۰ کیلو کم کنم. کتوژنیک بهتره یا فستینگ متناوب؟ کسی تجربه داشته؟',
+      extra: '',
+      type: 'سوال', author: 'پریسا', authorColor: '#6b3fa0', authorAge: '۲۵ تا ۳۴', authorJob: 'آزاد', authorGender: 'زن',
+      isAnonymous: false, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 30).toISOString(),
+      votes: { NTA: 0, YTA: 0, ESH: 0, INFO: 0 },
+      replies: [
+        { id: 'r8', content: 'فستینگ متناوب راحت‌تره، ولی قبلش با پزشک مشورت کن.', author: null, isAnonymous: true, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 28).toISOString() }
+      ],
+      category: 'سلامت و روان'
+    },
+    {
+      id: '7', title: 'دوستم پیاممو سین نکرد',
+      content: 'سه روزه پیامم رو سین نکرده ولی تو استوری آنلاینه. ناراحت شم یا حساسیت بی‌جاست؟',
+      extra: '',
+      type: 'ماجرا و داوری', author: null, isAnonymous: true,
+      authorAge: '', authorJob: '', authorGender: '',
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 40).toISOString(),
+      votes: { NTA: 60, YTA: 30, ESH: 20, INFO: 80 },
+      replies: [],
+      category: 'دوستی'
+    },
+    {
+      id: '8', title: 'کتاب خوب برای شروع فلسفه چی بخونم؟',
+      content: 'تازه به فلسفه علاقه‌مند شدم. یه کتاب ساده و روان می‌خوام که خسته‌کننده نباشه.',
+      extra: '',
+      type: 'سوال', author: 'امیر', authorColor: '#4a6fa5', authorAge: '۳۵ تا ۴۴', authorJob: 'مهندسی', authorGender: 'مرد',
+      isAnonymous: false, createdAt: new Date(Date.now() - 1000 * 60 * 60 * 50).toISOString(),
+      votes: { NTA: 0, YTA: 0, ESH: 0, INFO: 0 },
+      replies: [
+        { id: 'r9', content: '«دنیای سوفی» برای شروع عالیه.', author: 'لیلا', authorColor: '#a0446e', isAnonymous: false, createdAt: new Date(Date.now() - 1000 * 60 * 48 * 60).toISOString() }
+      ],
+      category: 'سرگرمی و هنر'
+    }
+  ];
+  savePosts();
+}
+</script>
+</body>
+</html>
